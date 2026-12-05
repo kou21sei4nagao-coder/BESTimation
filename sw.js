@@ -1,7 +1,7 @@
 // オフライン用：アプリ本体だけをiPadに保存する。外部への通信はしない。
 // ネットにつながる時は常に最新版を取りに行き、つながらない時だけ保存した版を使う。
 // 料金はアプリ本体ではなくiPadの保存領域にあるので、ここでは扱わない。
-const CACHE = "bestimation-v1";
+const CACHE = "bestimation-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
