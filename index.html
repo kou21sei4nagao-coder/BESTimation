@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BESTi">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>BESTimation</title>
+<style>
+  :root{
+    --bg:#f3f5f8; --card:#fff; --ink:#1c2430; --sub:#6b7686; --line:#e2e6ec;
+    --main:#1f3a5f; --accent:#2f7de1; --accent-soft:#e8f1fd; --warn:#b4541a; --warn-soft:#fdf1e8;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  header{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;
+    display:flex;align-items:center;gap:12px;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top))}
+  header h1{font-size:20px;margin:0;letter-spacing:.02em;font-weight:600}
+  header h1 .best{color:#7fb8ff;font-weight:800}
+  header h1 .ver{font-size:11px;font-weight:400;opacity:.6;margin-left:4px}
+  header .upd{font-size:12px;opacity:.8}
+  .hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px}
+  main{display:grid;grid-template-columns:1fr 360px;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;border:1px solid var(--line)}
+  .q{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+  .q .no{background:var(--main);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;font-size:14px;flex:none}
+  .q h2{font-size:19px;margin:0}
+  .q .hint{font-size:13px;color:var(--sub)}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:16px 12px;font-size:17px;
+    text-align:center;cursor:pointer;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .opt small{font-size:12px;color:var(--sub)}
+  .opt.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .sub-q{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .sub-q h3{font-size:16px;margin:0 0 10px}
+  .extra{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .extra:last-child{border-bottom:0}
+  .extra label{flex:1;font-size:17px;display:flex;align-items:center;gap:10px}
+  .extra input[type=checkbox]{width:26px;height:26px}
+  .num{width:110px;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:10px;text-align:right}
+  .models{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:700px){.models{grid-template-columns:1fr}}
+  .model{border:1px solid var(--line);border-radius:12px;padding:12px}
+  .model input{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+  .model .lbl{font-size:12px;color:var(--sub);margin:2px 0 4px}
+  aside{position:sticky;top:76px;align-self:start}
+  .sum h2{font-size:17px;margin:0 0 10px}
+  .line{display:flex;justify-content:space-between;font-size:15px;padding:5px 0}
+  .line.tot{font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+  .line .unset{color:var(--warn);font-size:12px}
+  .grp{font-size:12px;color:var(--sub);margin:12px 0 2px;letter-spacing:.05em}
+  .totals{display:grid;gap:10px;margin-top:6px}
+  .tcard{border-radius:12px;padding:12px 14px;background:var(--accent-soft)}
+  .tcard .nm{font-size:14px;color:var(--sub)}
+  .tcard .big{font-size:28px;font-weight:700;letter-spacing:.02em}
+  .tcard .br{font-size:12px;color:var(--sub)}
+  .note{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.6}
+  .warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+  .calc-slot{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--sub);font-size:13px;margin-top:12px}
+  .btn{border:0;border-radius:12px;padding:14px 18px;font-size:16px;cursor:pointer}
+  .btn.pri{background:var(--accent);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  /* 管理画面 */
+  .modal{position:fixed;inset:0;background:rgba(15,25,40,.45);display:none;z-index:20;overflow:auto;padding:30px 16px}
+  .modal.show{display:block}
+  .panel{background:#fff;max-width:720px;margin:0 auto;border-radius:16px;padding:22px}
+  .panel h2{margin:0 0 6px}
+  .ptable{width:100%;border-collapse:collapse;margin:10px 0}
+  .ptable td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+  .ptable td.g{font-size:12px;color:var(--sub);padding-top:16px;border-bottom:0}
+  .ptable input{width:130px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:right}
+  .pin{font-size:28px;letter-spacing:.4em;text-align:center;width:200px;padding:10px;border:1px solid var(--line);border-radius:12px}
+
+  /* タブ */
+  .tabs{display:flex;gap:6px;flex:1}
+  .tab{background:transparent;color:rgba(255,255,255,.7);border:0;border-radius:10px;padding:10px 16px;font-size:16px;font-weight:600}
+  .tab.on{background:#fff;color:var(--main)}
+  .tocalc{width:100%;margin-top:14px}
+
+  /* ===== 見積もり電卓（Nojimatoolから移植） ===== */
+  #calcView{display:none;padding:12px}
+  .cbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--sub)}
+  .cbar .warn{margin:0;padding:6px 10px}
+  .cbar .sp{flex:1}
+  .calc-wrap{display:flex;gap:12px;background:#0C1E43;border-radius:12px;padding:12px;min-height:calc(100vh - 140px)}
+  .lists{flex:1;overflow-x:auto;display:flex;gap:10px;align-items:flex-start;overscroll-behavior-x:none}
+  .list{flex:1 1 260px;min-width:220px;max-width:450px;background:#fff;border-radius:8px;overflow:hidden;border:1.5px solid #CBD5E0;color:#1A202C;display:flex;flex-direction:column}
+  .list.act{border:3.5px solid #1E88E5;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .lhead{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 12px}
+  .lhead input{flex:1;background:transparent;border:0;outline:none;color:#fff;font-size:13px;font-weight:800;min-width:0}
+  .lhead button{background:rgba(255,255,255,.2);border:0;border-radius:4px;color:#fff;font-size:13px;font-weight:700;padding:1px 7px}
+  .ltotal{text-align:right;font-size:28px;font-weight:800;padding:10px 14px 8px;background:#FAFAFA;font-variant-numeric:tabular-nums;color:#0F265C}
+  .ltotal.neg{color:#E53E3E}
+  .frows{display:flex;flex-direction:column;overflow-y:auto;max-height:520px}
+  .frow{position:relative;height:50px;flex:none;border-bottom:1px solid #EDF2F7;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .fback{position:absolute;top:0;bottom:0;width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:bold;line-height:1.1}
+  .fback.del{right:0;background:#E53E3E}
+  .fback.und{left:0;background:#3182CE}
+  .fback.und small{font-size:9px;opacity:.9;margin-top:2px}
+  .ffront{position:relative;z-index:2;height:100%;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 14px;touch-action:pan-y;transition:transform .15s ease-out}
+  .ffront.act{background:#EDF2F7}
+  .ffront.auto{background:#F5F9FF}
+  .flabel{font-size:13px;font-weight:700;color:#4A5568;display:flex;align-items:center;gap:4px}
+  .ffront.act .flabel{color:#2B6CB0}
+  .flabel .h{font-size:10px;color:#3182CE}
+  .flabel .tag{font-size:10px;background:#E8F1FD;color:#2F7DE1;border-radius:4px;padding:1px 5px}
+  .fval{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#1A202C}
+  .fval.empty{color:#E2E8F0}.fval.neg{color:#E53E3E}
+  .lbtn{margin:6px 8px 0;padding:8px 0;border-radius:4px;font-size:12px;font-weight:700}
+  .lac{margin:10px 12px 12px;padding:10px 0;border-radius:8px;font-size:18px;font-weight:bold;color:#0F265C;background:linear-gradient(#F7FAFC,#CBD5E0);border:1.5px solid #A0AEC0}
+  .addlist{width:60px;min-height:120px;align-self:stretch;flex:none;border:2px dashed rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);font-size:32px}
+  .pad{width:320px;flex:none;background:#08132D;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);padding:12px;display:flex;flex-direction:column;gap:8px;color:#fff;user-select:none;-webkit-user-select:none}
+  .krow{display:flex;gap:6px}
+  .ptab{flex:1;padding:8px 4px;border-radius:20px;border:1px solid rgba(0,0,0,.15);font-size:12px;font-weight:bold;background:linear-gradient(#fff,#E2E8F0);color:#2B6CB0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ptab.on{background:linear-gradient(#4299E1,#3182CE);color:#FFE000}
+  .ftabs{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:3px;border-radius:8px}
+  .ftab{flex:1;padding:8px 2px;border:0;border-radius:6px;background:transparent;color:#A0AEC0;font-size:12px;font-weight:bold}
+  .ftab.on{background:linear-gradient(#fff,#E2E8F0);color:#0F265C}
+  .status{background:rgba(255,255,255,.05);border-radius:6px;padding:5px 8px;font-size:11px;color:#CBD5E0;text-align:center;min-height:24px}
+  .status b{color:#fff}.status .m{color:#ED8936;margin-left:8px}.status .msg{color:#F6E05E;display:block;margin-top:2px}
+  .k{flex:1;height:50px;border-radius:8px;border:1px solid #9BA9C1;background:linear-gradient(#E8ECF2,#B8C4D6);color:#0F265C;font-size:20px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .k.op{height:44px;background:linear-gradient(#6B7D93,#38485A);border-color:#232F3D;color:#fff;font-size:14px}
+  .k.op:disabled{background:linear-gradient(#3A4050,#252B38);color:#5A6275}
+  .k.mem{height:40px;font-size:13px;background:linear-gradient(#fff,#E2E8F0);border-color:#CBD5E0;color:#2B6CB0}
+  .k.eq{background:linear-gradient(#4299E1,#3182CE);border-color:#2B6CB0;color:#fff;font-size:16px}
+  .k:active{transform:scale(.94)}
+  @media (max-width:900px){.calc-wrap{flex-direction:column}.pad{width:auto}}
+  #adminPanel{max-height:calc(100vh - 60px);overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1><b class="best">BEST</b>imation <small class="ver">v1 · 12/3</small></h1>
+  <div class="tabs">
+    <button class="tab on" id="tabSim" onclick="showView('sim')">① 工事内容</button>
+    <button class="tab" id="tabCalc" onclick="showView('calc')">② 見積もり電卓</button>
+  </div>
+  <span class="upd" id="upd"></span>
+  <button class="hbtn" onclick="resetAll()">新しいお客様</button>
+  <button class="hbtn" onclick="openAdmin()">料金設定</button>
+</header>
+
+<main id="simView">
+  <section id="steps"></section>
+  <aside>
+    <div class="card sum" id="summary"></div>
+  </aside>
+</main>
+<section id="calcView"></section>
+
+<!-- 管理画面 -->
+<div class="modal" id="admin">
+  <div class="panel" id="adminPanel"></div>
+</div>
+
+<script>
+/* =========================================================
+   工事内容（質問と選択肢）。料金はここには書かない。
+   p:true  … 料金がかかる選択肢（料金は設定画面でiPadごとに入力）
+   cond    … その質問を出す条件 {q:質問id, o:選択肢id}
+   unit    … 追加工事で「単価×数量」にするときの単位
+   ========================================================= */
+const CONTENT = {
+  steps: [
+    { id:'home', title:'お住まいは？', options:[
+        {id:'house', label:'戸建'}, {id:'mansion', label:'マンション'}, {id:'apart', label:'アパート'} ] },
+    { id:'drain', title:'ドレンホースの断熱処理', options:[
+        {id:'no', label:'なし'}, {id:'yes', label:'あり', p:true} ] },
+    { id:'buy', title:'購入タイプ', options:[
+        {id:'new', label:'新規'}, {id:'replace', label:'買い替え'} ] },
+    { id:'method', title:'取り付け方法', options:[
+        {id:'std', label:'標準', p:true}, {id:'2f', label:'2F', p:true}, {id:'hidden', label:'隠蔽配管', p:true} ] },
+    { id:'removal', title:'取り外し・リサイクル', cond:{q:'buy', o:'replace'}, options:[
+        {id:'remove', label:'取り外しのみ', p:true}, {id:'recycle', label:'取り外し＋リサイクル', p:true}, {id:'none', label:'不要'} ] },
+    { id:'stairs', title:'室外機の階段上げ', cond:{q:'home', o:'house'}, options:[
+        {id:'none', label:'なし'}, {id:'outside', label:'外階段', p:true}, {id:'inside', label:'内階段', p:true} ] },
+    { id:'cover', title:'屋外用配管カバー', options:[
+        {id:'no', label:'なし'}, {id:'yes', label:'あり', p:true} ] },
+  ],
+  extras: [
+    {id:'pipe', label:'配管延長', unit:'m'},
+    {id:'outlet', label:'コンセント工事'},
+    {id:'volt', label:'電圧切替'},
+    {id:'hole', label:'コンクリート穴あけ'},
+  ],
+};
+
+/* ========== 料金：このiPadの中だけに保存（ネットに送らない） ========== */
+const KEY = 'koujihi.prices.v1';
+function loadSettings(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.prices) return {pin:'0000', ...s}; }catch(e){}
+  return { prices:{}, updated:null, pin:'0000', sample:false };
+}
+function saveSettings(){
+  try{ localStorage.setItem(KEY, JSON.stringify(settings)); return true; }catch(e){ return false; }
+}
+let settings = loadSettings();
+const priceOf = key => settings.prices[key];
+const hasPrice = v => v !== null && v !== undefined && v !== '';
+
+/* ========== 入力状態 ========== */
+let sel = {};
+let extras = {};
+let other = 0;
+
+const yen = n => '¥' + Math.round(n).toLocaleString('ja-JP');
+const condOK = (s, state) => !s.cond || state[s.cond.q] === s.cond.o;
+function visibleSteps(){ return CONTENT.steps.filter(s=>condOK(s, sel)); }
+
+function pick(stepId, optId){
+  sel[stepId] = optId;
+  let changed = true;   // 条件で隠れた質問の選択は消す（連鎖しても止まるまで）
+  while(changed){
+    changed = false;
+    CONTENT.steps.forEach(s=>{ if(sel[s.id]!==undefined && !condOK(s, sel)){ delete sel[s.id]; changed = true; } });
+  }
+  render();
+}
+
+/* ========== 計算 ========== */
+function calc(){
+  const base = [], add = [];
+  let unset = false;
+  const push = (arr, label, key, mult=1) => {
+    const v = priceOf(key);
+    if(!hasPrice(v)){ unset = true; arr.push({label, amount:null}); }
+    else arr.push({label, amount:Number(v)*mult});
+  };
+  visibleSteps().forEach(s=>{
+    const o = s.options.find(o=>o.id===sel[s.id]);
+    if(o && o.p) push(base, `${s.title}：${o.label}`, `${s.id}.${o.id}`);
+  });
+  CONTENT.extras.forEach(x=>{
+    const e = extras[x.id];
+    if(e && e.on){
+      const q = x.unit ? Number(e.qty||0) : 1;
+      push(add, x.unit ? `${x.label}（${q}${x.unit}）` : x.label, `extra.${x.id}`, q);
+    }
+  });
+  if(other>0) add.push({label:'その他追加', amount:Number(other)});
+  const sum = a => a.reduce((t,l)=>t+(l.amount||0),0);
+  return { base, add, baseSum:sum(base), addSum:sum(add), unset };
+}
+
+/* ========== 描画 ========== */
+function renderSteps(){
+  let n = 0, h = '';
+  visibleSteps().forEach(s=>{
+    n++;
+    h += `<div class="card"><div class="q"><span class="no">${n}</span><h2>${esc(s.title)}</h2></div>
+      <div class="opts">${s.options.map(o=>`<button class="opt${sel[s.id]===o.id?' on':''}" onclick="pick('${s.id}','${o.id}')">${esc(o.label)}</button>`).join('')}</div></div>`;
+  });
+  n++;
+  h += `<div class="card"><div class="q"><span class="no">${n}</span><h2>追加工事</h2><span class="hint">現地状況で変わるもの（別枠で表示）</span></div>`;
+  CONTENT.extras.forEach(x=>{
+    const e = extras[x.id] || {};
+    h += `<div class="extra"><label><input type="checkbox" ${e.on?'checked':''} onchange="setExtra('${x.id}','on',this.checked)">${esc(x.label)}</label>
+      ${x.unit?`<input class="num" type="number" inputmode="numeric" min="0" placeholder="0" value="${e.qty||''}" oninput="setExtra('${x.id}','qty',this.value)"> ${esc(x.unit)}`:''}</div>`;
+  });
+  h += `<div class="extra"><label>その他（手入力）</label>¥<input class="num" type="number" inputmode="numeric" min="0" placeholder="0" value="${other||''}" oninput="other=Number(this.value)||0;renderSummary()"></div></div>`;
+  document.getElementById('steps').innerHTML = h;
+}
+
+function renderSummary(){
+  const c = calc();
+  const lines = arr => arr.map(l=>`<div class="line"><span>${esc(l.label)}</span><span>${l.amount===null?'<span class="unset">料金未設定</span>':yen(l.amount)}</span></div>`).join('');
+  let h = `<h2>お見積もり（目安）</h2>`;
+  h += `<div class="grp">基本工事費</div>${c.base.length?lines(c.base):'<div class="line"><span style="color:var(--sub)">項目を選んでください</span></div>'}
+    <div class="line tot"><span>基本工事費 計</span><span>${yen(c.baseSum)}</span></div>`;
+  if(c.add.length){
+    h += `<div class="grp">追加工事（現地状況により変動）</div>${lines(c.add)}
+      <div class="line tot"><span>追加工事 計</span><span>${yen(c.addSum)}</span></div>`;
+  }
+  h += `<div class="tcard" style="margin-top:12px"><div class="nm">工事費 合計</div><div class="big">${yen(c.baseSum+c.addSum)}</div></div>`;
+  h += `<button class="btn pri tocalc" onclick="showView('calc')">電卓で総額を出す →</button>`;
+  if(settings.sample) h += `<div class="warn">いまはサンプル料金（架空の金額）です。「料金設定」で実際の料金を入れて保存してください。</div>`;
+  if(c.unset) h += `<div class="warn">料金が未設定の項目があります。「料金設定」から入力してください。</div>`;
+  h += `<div class="note">※金額はすべて税込の目安です。現地の状況や工事内容の変更により、追加料金が発生する場合があります。</div>`;
+  document.getElementById('summary').innerHTML = h;
+  document.getElementById('upd').textContent = settings.sample ? 'サンプル料金で表示中' : settings.updated ? `料金表 最終更新：${settings.updated}` : '料金表 未設定';
+}
+
+function setExtra(id, k, v){
+  extras[id] = extras[id] || {};
+  extras[id][k] = v;
+  if(k==='qty' && Number(v)>0) extras[id].on = true;
+  if(k==='on' || k==='qty') renderSteps();
+  renderSummary();
+}
+
+function render(){ renderSteps(); renderSummary(); }
+
+function resetAll(){
+  sel = {}; extras = {}; other = 0;
+  C = newCalc();
+  showView('sim');
+  render(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ========== 料金設定（パスコード付き） ========== */
+function openAdmin(){
+  document.getElementById('admin').classList.add('show');
+  document.getElementById('adminPanel').innerHTML = `
+    <h2>料金設定</h2><p style="color:var(--sub)">パスコードを入力してください（初期値 0000）</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter')checkPin()">
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" onclick="checkPin()">開く</button>
+      <button class="btn ghost" onclick="closeAdmin()">閉じる</button>
+    </div><div id="pinmsg" class="note"></div>`;
+  setTimeout(()=>document.getElementById('pin').focus(), 50);
+}
+function closeAdmin(){ document.getElementById('admin').classList.remove('show'); render(); }
+function checkPin(){
+  if(document.getElementById('pin').value === settings.pin) renderAdmin();
+  else document.getElementById('pinmsg').textContent = 'パスコードが違います';
+}
+
+function priceRows(){
+  const input = k => `¥<input type="number" inputmode="numeric" data-k="${k}" value="${hasPrice(settings.prices[k])?settings.prices[k]:''}">`;
+  let h = '';
+  CONTENT.steps.forEach(s=>{
+    const ps = s.options.filter(o=>o.p);
+    if(!ps.length) return;
+    h += `<tr><td class="g" colspan="2">${esc(s.title)}</td></tr>`;
+    ps.forEach(o=>{ h += `<tr><td>${esc(o.label)}</td><td style="text-align:right">${input(`${s.id}.${o.id}`)}</td></tr>`; });
+  });
+  h += `<tr><td class="g" colspan="2">追加工事</td></tr>`;
+  CONTENT.extras.forEach(x=>{
+    h += `<tr><td>${esc(x.label)}${x.unit?`（1${esc(x.unit)}あたり）`:''}</td><td style="text-align:right">${input(`extra.${x.id}`)}</td></tr>`;
+  });
+  return h;
+}
+
+function renderAdmin(msg=''){
+  document.getElementById('adminPanel').innerHTML = `
+    <h2>料金設定</h2>
+    <p class="note">料金はこのiPadの中だけに保存され、ネットには送られません。ほかのiPadへは「書き出し」→AirDrop→「読み込み」で配ってください。</p>
+    <table class="ptable">${priceRows()}</table>
+    <div class="row" style="position:sticky;bottom:0;background:#fff;padding:12px 0">
+      <button class="btn pri" onclick="savePrices()">保存</button>
+      <button class="btn ghost" onclick="exportSettings()">書き出し</button>
+      <label class="btn ghost">読み込み<input type="file" accept=".json,application/json" style="display:none" onchange="importSettings(this.files[0])"></label>
+      <button class="btn ghost" onclick="changePin()">パスコード変更</button>
+      <button class="btn ghost" onclick="closeAdmin()">閉じる</button>
+    </div>
+    <div id="admsg" class="note">${msg}</div>`;
+}
+
+function savePrices(){
+  document.querySelectorAll('#adminPanel input[data-k]').forEach(i=>{
+    if(i.value==='') delete settings.prices[i.dataset.k];
+    else settings.prices[i.dataset.k] = Number(i.value);
+  });
+  const d = new Date();
+  settings.updated = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+  settings.sample = false;
+  renderAdmin(saveSettings() ? '保存しました（最終更新：' + settings.updated + '）' : '保存できませんでした');
+}
+
+async function exportSettings(){
+  const data = JSON.stringify({ app:'koujihi-prices', version:1, updated:settings.updated,
+    sample:settings.sample||undefined, prices:settings.prices }, null, 2);
+  const name = `koujihi-prices-${(settings.updated||'').replace(/\//g,'-')||'settings'}.json`;
+  const file = new File([data], name, {type:'application/json'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'工事費 料金設定'}); return; }
+  }catch(e){ if(e.name==='AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+function importSettings(f){
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(d.app!=='koujihi-prices' || !d.prices || typeof d.prices!=='object') throw 0;
+      const prices = {};
+      for(const [k,v] of Object.entries(d.prices)) if(typeof v==='number' && isFinite(v)) prices[k]=v;
+      settings.prices = prices; settings.updated = d.updated || null; settings.sample = !!d.sample;
+      if(!saveSettings()) throw 0;
+      renderAdmin('読み込みました（最終更新：' + (settings.updated||'不明') + '）');
+    }catch(e){ renderAdmin('このファイルは読み込めません'); }
+  };
+  r.readAsText(f);
+}
+
+function changePin(){
+  document.getElementById('admsg').innerHTML = `新しいパスコード：<input class="num" id="newpin" type="password" inputmode="numeric" maxlength="8">
+    <button class="btn ghost" onclick="setPin()">変更</button>`;
+}
+function setPin(){
+  const v = document.getElementById('newpin').value;
+  if(!/^\d{4,8}$/.test(v)){ document.getElementById('admsg').textContent = '4〜8桁の数字にしてください'; return; }
+  settings.pin = v; saveSettings();
+  document.getElementById('admsg').textContent = 'パスコードを変更しました';
+}
+
+/* =========================================================
+   見積もり電卓（NojimatoolのEstimateTabを素のJSに移植）
+   基本工事・追加工事は①工事内容から自動で入る（手入力不可）
+   ========================================================= */
+const FIELDS = [
+  {key:'honsha', label:'本体'},
+  {key:'hosho',  label:'保証'},
+  {key:'kouji',  label:'基本工事', auto:true},
+  {key:'tsuika', label:'追加工事', auto:true},
+  {key:'nebiki', label:'値引き'},
+  {key:'hyoji',  label:'表示価格'},
+  {key:'zaichi', label:'座値'},
+  {key:'r8',label:''},{key:'r9',label:''},{key:'r10',label:''},{key:'r11',label:''},{key:'r12',label:''},
+];
+const MANUAL = FIELDS.filter(f=>!f.auto).map(f=>f.key);           // スワイプ削除・長押しでずらす対象
+const TOTAL_KEYS = ['honsha','hosho','kouji','tsuika','nebiki','r8','r9','r10','r11','r12'];
+const LIST_COLORS = ['#0047AA','#38A169','#D69E2E','#805AD5','#E53E3E','#DD6B20','#2C7A7B','#702459'];
+const FIELD_TABS = [{key:'honsha',label:'本体'},{key:'nebiki',label:'値引'},{key:'hosho',label:'保証'}];
+
+const fmt = n => { const v = parseInt(n); return isNaN(v) ? '' : v.toLocaleString('ja-JP'); };
+const initList = name => { const l = {name}; FIELDS.forEach(f=>l[f.key]=''); return l; };
+const fieldDef = k => FIELDS.find(f=>f.key===k);
+const listTotal = l => TOTAL_KEYS.reduce((s,k)=>s+(parseInt(l[k])||0),0);
+
+function newCalc(){
+  return { lists:[initList('機種A'),initList('機種B'),initList('機種C')],
+    active:0, field:'honsha', buf:'', memory:0, history:[], cellHist:{},
+    pending:true, open:null, hideZ:false, msg:'' };
+}
+let C = newCalc();
+
+function saveHistory(){ C.history = [...C.history.slice(-29), C.lists.map(l=>({...l}))]; }
+function saveCell(li,k,v){
+  const key = li+'_'+k, a = C.cellHist[key] || [];
+  if(a.length && a[a.length-1]===v) return;
+  C.cellHist[key] = [...a.slice(-19), v];
+}
+
+/* 工事費を全リストに反映（唯一の入力元は①工事内容） */
+function syncKouji(){
+  const c = calc();
+  C.lists.forEach(l=>{ l.kouji = c.baseSum ? String(c.baseSum) : ''; l.tsuika = c.addSum ? String(c.addSum) : ''; });
+}
+
+function pressKey(key){
+  if(fieldDef(C.field)?.auto){ C.msg='工事費は①工事内容から自動で入ります'; return renderCalc(); }
+  if(C.pending){ saveHistory(); saveCell(C.active,C.field,C.lists[C.active][C.field]||''); C.pending=false; }
+  const prev = C.buf; let next;
+  if(key==='AC') next='';
+  else if(key==='⌫') next=prev.slice(0,-1);
+  else if(key==='00') next=(prev && prev!=='0' && prev!=='-') ? prev+'00' : prev;
+  else if(key==='±') next=prev.startsWith('-') ? prev.slice(1) : (prev ? '-'+prev : '');
+  else { const cand = prev==='0' ? key : prev+key; if(cand.replace('-','').length>10) return; next=cand; }
+  C.buf = next; C.msg='';
+  C.lists[C.active][C.field] = next.replace(/[^0-9-]/g,'');
+  renderCalc();
+}
+
+function selectCell(li,k){
+  if(li!==C.active || k!==C.field) C.pending=true;
+  C.active=li; C.field=k; C.buf=C.lists[li][k]||''; C.open=null;
+  C.msg = fieldDef(k)?.auto ? '工事費は①工事内容から自動で入ります' : '';
+  renderCalc();
+}
+function selectList(li){ C.pending=true; C.active=li; C.buf=C.lists[li][C.field]||''; renderCalc(); }
+function selectField(k){ C.pending=true; C.field=k; C.buf=C.lists[C.active][k]||''; C.msg=''; renderCalc(); }
+
+function undoAll(){
+  if(!C.history.length) return;
+  C.lists = C.history.pop(); C.buf = C.lists[C.active]?.[C.field]||''; C.pending=true;
+  if(C.active>=C.lists.length) C.active=C.lists.length-1;
+  renderCalc();
+}
+function undoCell(li,k){
+  const a = C.cellHist[li+'_'+k] || [];
+  if(!a.length) return;
+  saveHistory();
+  const v = a.pop();
+  C.lists[li][k] = v;
+  if(li===C.active && k===C.field) C.buf=v;
+  C.pending=true; C.open=null; renderCalc();
+}
+function clearList(li){
+  saveHistory();
+  MANUAL.forEach(k=>{ const v=C.lists[li][k]; if(v) saveCell(li,k,v); C.lists[li][k]=''; });
+  if(li===C.active) C.buf='';
+  C.pending=true; renderCalc();
+}
+function addList(){
+  if(C.lists.length>=8) return;
+  C.lists.push(initList('機種'+'ABCDEFGH'[C.lists.length]));
+  selectList(C.lists.length-1);
+}
+function removeList(li){
+  saveHistory();
+  C.lists.splice(li,1);
+  const n = {};   // セル履歴の番号を詰め直す
+  for(const [key,v] of Object.entries(C.cellHist)){
+    const i = parseInt(key), f = key.slice(key.indexOf('_')+1);
+    if(i!==li) n[(i>li?i-1:i)+'_'+f] = v;
+  }
+  C.cellHist = n;
+  if(C.active>=li && C.active>0) C.active--;
+  C.buf = C.lists[C.active][C.field]||''; C.pending=true; renderCalc();
+}
+function setHyoji(){
+  saveHistory();
+  saveCell(C.active,'hyoji',C.lists[C.active].hyoji||'');
+  const t = String(listTotal(C.lists[C.active]));
+  C.lists[C.active].hyoji=t; C.field='hyoji'; C.buf=t; C.pending=true; renderCalc();
+}
+function applyZaichi(li){
+  const l=C.lists[li], hy=parseInt(l.hyoji)||0, za=parseInt(l.zaichi)||0;
+  if(!hy || !za){ C.msg='表示価格と座値を入れてください'; return renderCalc(); }
+  const diff = hy-za; if(diff<0) return;
+  saveHistory(); saveCell(li,'nebiki',l.nebiki||'');
+  l.nebiki = String(-diff);
+  if(li===C.active){ C.field='nebiki'; C.buf=l.nebiki; }
+  C.pending=true; renderCalc();
+}
+/* スワイプ削除：下の行が1つずつ上に詰まる（自動行は対象外） */
+function deleteCell(li,k){
+  const idx = MANUAL.indexOf(k); if(idx<0) return;
+  saveHistory();
+  const l = C.lists[li], old = {...l};
+  for(let j=idx;j<MANUAL.length;j++) saveCell(li,MANUAL[j],old[MANUAL[j]]||'');
+  for(let j=idx;j<MANUAL.length-1;j++) l[MANUAL[j]] = old[MANUAL[j+1]]||'';
+  l[MANUAL[MANUAL.length-1]]='';
+  if(li===C.active) C.buf=l[C.field]||'';
+  C.open=null; C.pending=true; renderCalc();
+}
+/* 長押し：その行に空行を入れて下にずらす */
+function shiftDown(li,k){
+  const idx = MANUAL.indexOf(k); if(idx<0) return;
+  saveHistory();
+  const l = C.lists[li], old = {...l};
+  for(let j=idx;j<MANUAL.length;j++) saveCell(li,MANUAL[j],old[MANUAL[j]]||'');
+  for(let j=MANUAL.length-1;j>idx;j--) l[MANUAL[j]] = old[MANUAL[j-1]]||'';
+  l[k]='';
+  if(li===C.active) C.buf=l[C.field]||'';
+  C.open=null; C.pending=true; renderCalc();
+}
+
+function rowHTML(li,f){
+  const l=C.lists[li], v=l[f.key], hist=C.cellHist[li+'_'+f.key]||[];
+  const act = li===C.active && f.key===C.field;
+  const op = C.open && C.open.li===li && C.open.k===f.key ? C.open.dir : null;
+  const off = op==='del' ? -60 : op==='und' ? 60 : 0;
+  const num = parseInt(v)||0;
+  const hidden = f.key==='zaichi' && C.hideZ && v;
+  const shown = hidden ? '••••' : (v ? fmt(v) || '—' : '—');
+  let h = `<div class="frow">`;
+  if(!f.auto){
+    if(hist.length){
+      const pv = hist[hist.length-1];
+      h += `<div class="fback und" onclick="undoCell(${li},'${f.key}')">戻す<small>${pv===''?'クリア':fmt(pv)}</small></div>`;
+    }
+    h += `<div class="fback del" onclick="deleteCell(${li},'${f.key}')">削除</div>`;
+  }
+  h += `<div class="ffront${act?' act':''}${f.auto?' auto':''}" data-li="${li}" data-k="${f.key}" data-h="${hist.length?1:0}" style="transform:translateX(${off}px)">
+    <div class="flabel">${f.label||f.key}${f.auto?'<span class="tag">自動</span>':''}${!f.auto&&hist.length?'<span class="h">↺</span>':''}</div>
+    <div class="fval${!v?' empty':num<0?' neg':''}">${shown}</div></div></div>`;
+  return h;
+}
+
+function renderCalc(){
+  syncKouji();
+  const el = document.getElementById('calcView');
+  let h = `<div class="cbar"><span>基本工事・追加工事は「①工事内容」から自動で入ります。機種だけの追加（200V工事など）は空いている行へ。</span><span class="sp"></span>
+    ${settings.sample?'<span class="warn">サンプル料金で表示中</span>':''}
+    <button class="btn ghost" style="padding:8px 12px;font-size:13px" onclick="C.hideZ=!C.hideZ;renderCalc()">座値を${C.hideZ?'表示':'隠す'}</button></div>`;
+  h += `<div class="calc-wrap"><div class="lists">`;
+  C.lists.forEach((l,li)=>{
+    const color = LIST_COLORS[li%LIST_COLORS.length], t = listTotal(l);
+    h += `<div class="list${li===C.active?' act':''}">
+      <div class="lhead" style="background:${color}">
+        <input value="${esc(l.name)}" onfocus="this.select()" oninput="C.lists[${li}].name=this.value;const p=document.getElementById('ptab${li}');if(p)p.textContent=this.value">
+        ${C.lists.length>1?`<button onclick="removeList(${li})">×</button>`:''}
+      </div>
+      <div class="ltotal${t<0?' neg':''}" style="border-bottom:2.5px solid ${color}">${t?fmt(t):'0'}</div>
+      <div class="frows">${FIELDS.map(f=>rowHTML(li,f)).join('')}</div>
+      <button class="lbtn" style="background:${color}18;border:1.5px solid ${color}50;color:${color}" onclick="applyZaichi(${li})">座値から値引き適用</button>
+      <button class="lac" onclick="clearList(${li})">AC</button>
+    </div>`;
+  });
+  if(C.lists.length<8) h += `<button class="addlist" onclick="addList()">＋</button>`;
+  h += `</div>`;
+
+  // テンキー
+  const cur = C.lists[C.active];
+  const ch = (C.cellHist[C.active+'_'+C.field]||[]).length;
+  const key = (lbl,fn,cls='',dis=false) => `<button class="k ${cls}" ${dis?'disabled':''} onclick="${fn}">${lbl}</button>`;
+  const dg = d => key(d,`pressKey('${d}')`);
+  h += `<div class="pad">
+    <div class="krow">${C.lists.map((l,li)=>`<button class="ptab${li===C.active?' on':''}" id="ptab${li}" onclick="selectList(${li})">${esc(l.name)}</button>`).join('')}</div>
+    <div class="krow">${key('MC','C.memory=0;renderCalc()','mem')}${key('M+','C.memory+=parseInt(C.lists[C.active][C.field])||0;renderCalc()','mem')}${key('M−','C.memory-=parseInt(C.lists[C.active][C.field])||0;renderCalc()','mem')}</div>
+    <div class="ftabs">${FIELD_TABS.map(f=>`<button class="ftab${C.field===f.key?' on':''}" onclick="selectField('${f.key}')">${f.label}</button>`).join('')}</div>
+    <div class="status">入力先：<b style="color:#4299E1">${esc(cur?.name)}</b> / <b>${fieldDef(C.field)?.label||C.field}</b>${C.memory?`<span class="m">(M: ${fmt(C.memory)})</span>`:''}${C.msg?`<span class="msg">${C.msg}</span>`:''}</div>
+    <div class="krow">${dg('7')}${dg('8')}${dg('9')}</div>
+    <div class="krow">${dg('4')}${dg('5')}${dg('6')}</div>
+    <div class="krow">${dg('1')}${dg('2')}${dg('3')}</div>
+    <div class="krow">${dg('0')}${dg('00')}${key('±',"pressKey('±')")}</div>
+    <div class="krow">${key('C',"pressKey('AC')",'op')}${key('↩',"pressKey('⌫')",'op')}${key('セル↺',`undoCell(${C.active},'${C.field}')`,'op',!ch)}${key('全体↺','undoAll()','op',!C.history.length)}</div>
+    <div class="krow">${key('＝ 表示価格に合計','setHyoji()','eq')}</div>
+  </div></div>`;
+  el.innerHTML = h;
+}
+
+/* スワイプ・長押し・タップ（タッチとマウス両対応のPointer Events） */
+let drag = null;
+document.getElementById('calcView').addEventListener('pointerdown', e=>{
+  const fr = e.target.closest('.ffront'); if(!fr) return;
+  const li=+fr.dataset.li, k=fr.dataset.k;
+  const base = C.open && C.open.li===li && C.open.k===k ? (C.open.dir==='del'?-60:60) : 0;
+  drag = {fr,li,k,x0:e.clientX,y0:e.clientY,t0:Date.now(),base,off:base,moved:false,swiping:false,
+    auto:fr.classList.contains('auto'), hasHist:fr.dataset.h==='1', lp:null};
+  fr.style.transition='none';
+  if(!drag.auto) drag.lp = setTimeout(()=>{
+    if(drag && !drag.moved){ const d=drag; drag=null; if(navigator.vibrate) navigator.vibrate(40); shiftDown(d.li,d.k); }
+  },600);
+});
+document.getElementById('calcView').addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(Math.abs(dx)>5 || Math.abs(dy)>5){ drag.moved=true; clearTimeout(drag.lp); }
+  if(drag.auto) return;
+  if(!drag.swiping){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)) drag.swiping=true; else return; }
+  drag.off = Math.max(-60, Math.min(drag.hasHist?60:0, drag.base+dx));
+  drag.fr.style.transform = `translateX(${drag.off}px)`;
+});
+function endDrag(cancel){
+  if(!drag) return;
+  clearTimeout(drag.lp);
+  const d=drag; drag=null; d.fr.style.transition='';
+  if(cancel){ renderCalc(); return; }
+  if(!d.moved){
+    if(C.open){ C.open=null; renderCalc(); } else selectCell(d.li,d.k);
+    return;
+  }
+  const dir = d.off<-25 ? 'del' : (d.off>25 && d.hasHist ? 'und' : null);
+  C.open = dir ? {li:d.li,k:d.k,dir} : null;
+  renderCalc();
+}
+document.addEventListener('pointerup', ()=>endDrag(false));
+document.addEventListener('pointercancel', ()=>endDrag(true));
+
+function showView(v){
+  document.getElementById('simView').style.display = v==='sim' ? '' : 'none';
+  document.getElementById('calcView').style.display = v==='calc' ? 'block' : 'none';
+  document.getElementById('tabSim').classList.toggle('on', v==='sim');
+  document.getElementById('tabCalc').classList.toggle('on', v==='calc');
+  if(v==='calc') renderCalc();
+  window.scrollTo({top:0});
+}
+
+render();
+
+/* オフライン対応（ネットがあれば最新版、なければiPadに保存した版） */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
